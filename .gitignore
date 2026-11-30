@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.streamlit/secrets.toml
+.claude/
+LINKEDIN_POST.md
+STUDY_GUIDE.md
+STUDY_GUIDE.pdf
+linkedin_*.jpg
+data/raw/
+eval/run_log.txt
