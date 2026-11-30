@@ -1,0 +1,302 @@
+[
+ {
+  "id": 1,
+  "level": "easy",
+  "question": "How many areas are listed in the districts table?",
+  "sql": "SELECT COUNT(*) FROM districts"
+ },
+ {
+  "id": 2,
+  "level": "easy",
+  "question": "Which province is Matale in?",
+  "sql": "SELECT province FROM districts WHERE district = 'Matale'"
+ },
+ {
+  "id": 3,
+  "level": "easy",
+  "question": "What was the total number of dengue cases in Sri Lanka in 2019?",
+  "sql": "SELECT SUM(cases) FROM dengue_cases WHERE year = 2019"
+ },
+ {
+  "id": 4,
+  "level": "easy",
+  "question": "How many dengue cases did Colombo report in 2023?",
+  "sql": "SELECT SUM(cases) FROM dengue_cases WHERE district = 'Colombo' AND year = 2023"
+ },
+ {
+  "id": 5,
+  "level": "easy",
+  "question": "Which district had the most dengue cases in 2017?",
+  "sql": "SELECT district FROM dengue_cases WHERE year = 2017 GROUP BY district ORDER BY SUM(cases) DESC LIMIT 1"
+ },
+ {
+  "id": 6,
+  "level": "easy",
+  "question": "What is the highest number of dengue cases ever reported by one district in a single week, and which district was it?",
+  "sql": "SELECT district, cases FROM dengue_cases ORDER BY cases DESC LIMIT 1"
+ },
+ {
+  "id": 7,
+  "level": "easy",
+  "question": "How many food markets are in the data?",
+  "sql": "SELECT COUNT(*) FROM markets"
+ },
+ {
+  "id": 8,
+  "level": "easy",
+  "question": "List the districts in the Northern province.",
+  "sql": "SELECT district FROM districts WHERE province = 'Northern'"
+ },
+ {
+  "id": 9,
+  "level": "easy",
+  "question": "What is the earliest date in the food price data?",
+  "sql": "SELECT MIN(date) FROM food_prices"
+ },
+ {
+  "id": 10,
+  "level": "easy",
+  "question": "How many different food commodities have prices in the data?",
+  "sql": "SELECT COUNT(DISTINCT commodity) FROM food_prices"
+ },
+ {
+  "id": 11,
+  "level": "easy",
+  "question": "Between 2007 and 2025, which year had the fewest dengue cases in total?",
+  "sql": "SELECT year FROM dengue_cases WHERE year BETWEEN 2007 AND 2025 GROUP BY year ORDER BY SUM(cases) LIMIT 1"
+ },
+ {
+  "id": 12,
+  "level": "easy",
+  "question": "What was the total rainfall in Colombo over the weeks ending in 2025?",
+  "sql": "SELECT ROUND(SUM(rain_mm), 1) FROM weather_weekly WHERE district = 'Colombo' AND YEAR(week_end) = 2025"
+ },
+ {
+  "id": 13,
+  "level": "easy",
+  "question": "What is the average weekly temperature in Nuwara Eliya across all the data?",
+  "sql": "SELECT ROUND(AVG(avg_temp_c), 2) FROM weather_weekly WHERE district = 'Nuwara Eliya'"
+ },
+ {
+  "id": 14,
+  "level": "easy",
+  "question": "How many dengue cases were there in total in the Western province in 2024?",
+  "sql": "SELECT SUM(d.cases) FROM dengue_cases d JOIN districts s USING (district) WHERE s.province = 'Western' AND d.year = 2024"
+ },
+ {
+  "id": 15,
+  "level": "easy",
+  "question": "Which food markets are in Jaffna district?",
+  "sql": "SELECT market FROM markets WHERE district = 'Jaffna'"
+ },
+ {
+  "id": 16,
+  "level": "medium",
+  "question": "Which 3 districts had the most dengue cases in 2026?",
+  "sql": "SELECT district, SUM(cases) AS total FROM dengue_cases WHERE year = 2026 GROUP BY district ORDER BY total DESC LIMIT 3"
+ },
+ {
+  "id": 17,
+  "level": "medium",
+  "question": "In 2023, in which calendar month (by week end date) were national dengue cases highest?",
+  "sql": "SELECT MONTH(week_end) AS month FROM dengue_cases WHERE year = 2023 GROUP BY month ORDER BY SUM(cases) DESC LIMIT 1"
+ },
+ {
+  "id": 18,
+  "level": "medium",
+  "question": "What was the average retail price of coconut in Kandy markets in 2023?",
+  "sql": "SELECT ROUND(AVG(p.price_lkr), 2) FROM food_prices p JOIN markets m USING (market_id) WHERE m.district = 'Kandy' AND p.commodity = 'Coconut' AND p.price_type = 'Retail' AND YEAR(p.date) = 2023"
+ },
+ {
+  "id": 19,
+  "level": "medium",
+  "question": "By how many rupees did the national average retail price of eggs change from 2021 to 2022?",
+  "sql": "SELECT ROUND(AVG(price_lkr) FILTER (WHERE YEAR(date) = 2022) - AVG(price_lkr) FILTER (WHERE YEAR(date) = 2021), 2) FROM food_prices WHERE commodity = 'Eggs' AND price_type = 'Retail'"
+ },
+ {
+  "id": 20,
+  "level": "medium",
+  "question": "Which commodity sold per KG had the highest average retail price in 2025?",
+  "sql": "SELECT commodity FROM food_prices WHERE unit = 'KG' AND price_type = 'Retail' AND YEAR(date) = 2025 GROUP BY commodity ORDER BY AVG(price_lkr) DESC LIMIT 1"
+ },
+ {
+  "id": 21,
+  "level": "medium",
+  "question": "In how many weeks of 2023 did Colombo report more than 500 dengue cases?",
+  "sql": "SELECT COUNT(*) FROM dengue_cases WHERE district = 'Colombo' AND year = 2023 AND cases > 500"
+ },
+ {
+  "id": 22,
+  "level": "medium",
+  "question": "Show total dengue cases for each province in 2025, highest first.",
+  "sql": "SELECT s.province, SUM(d.cases) AS total FROM dengue_cases d JOIN districts s USING (district) WHERE d.year = 2025 GROUP BY s.province ORDER BY total DESC"
+ },
+ {
+  "id": 23,
+  "level": "medium",
+  "question": "Which district had the highest average weekly rainfall in weeks ending in 2024?",
+  "sql": "SELECT district FROM weather_weekly WHERE YEAR(week_end) = 2024 GROUP BY district ORDER BY AVG(rain_mm) DESC LIMIT 1"
+ },
+ {
+  "id": 24,
+  "level": "medium",
+  "question": "Which market had the highest average retail price for carrots in 2025?",
+  "sql": "SELECT m.market FROM food_prices p JOIN markets m USING (market_id) WHERE p.commodity = 'Carrots' AND p.price_type = 'Retail' AND YEAR(p.date) = 2025 GROUP BY m.market ORDER BY AVG(p.price_lkr) DESC LIMIT 1"
+ },
+ {
+  "id": 25,
+  "level": "medium",
+  "question": "By what percentage did national dengue cases change from 2019 to 2020?",
+  "sql": "SELECT ROUND((SUM(cases) FILTER (WHERE year = 2020) - SUM(cases) FILTER (WHERE year = 2019)) * 100.0 / SUM(cases) FILTER (WHERE year = 2019), 2) FROM dengue_cases"
+ },
+ {
+  "id": 26,
+  "level": "medium",
+  "question": "What was the average number of dengue cases per week in Kandy in 2022?",
+  "sql": "SELECT ROUND(AVG(cases), 2) FROM dengue_cases WHERE district = 'Kandy' AND year = 2022"
+ },
+ {
+  "id": 27,
+  "level": "medium",
+  "question": "How many different commodities have a price recorded in 2025?",
+  "sql": "SELECT COUNT(DISTINCT commodity) FROM food_prices WHERE YEAR(date) = 2025"
+ },
+ {
+  "id": 28,
+  "level": "medium",
+  "question": "What is the highest retail price of coconut ever recorded, and in which market?",
+  "sql": "SELECT m.market, p.price_lkr FROM food_prices p JOIN markets m USING (market_id) WHERE p.commodity = 'Coconut' AND p.price_type = 'Retail' ORDER BY p.price_lkr DESC LIMIT 1"
+ },
+ {
+  "id": 29,
+  "level": "medium",
+  "question": "Which week (give the week end date) had the most dengue cases nationally in 2026?",
+  "sql": "SELECT week_end FROM dengue_cases WHERE year = 2026 GROUP BY week_end ORDER BY SUM(cases) DESC LIMIT 1"
+ },
+ {
+  "id": 30,
+  "level": "medium",
+  "question": "How many districts had at least one week with zero dengue cases in 2026?",
+  "sql": "SELECT COUNT(DISTINCT district) FROM dengue_cases WHERE year = 2026 AND cases = 0"
+ },
+ {
+  "id": 31,
+  "level": "medium",
+  "question": "What was the average humidity in Jaffna in weeks when it had more than 50 dengue cases?",
+  "sql": "SELECT ROUND(AVG(w.avg_humidity_pct), 2) FROM dengue_cases d JOIN weather_weekly w USING (district, week_end) WHERE d.district = 'Jaffna' AND d.cases > 50"
+ },
+ {
+  "id": 32,
+  "level": "medium",
+  "question": "How many wholesale price records are there?",
+  "sql": "SELECT COUNT(*) FROM food_prices WHERE price_type = 'Wholesale'"
+ },
+ {
+  "id": 33,
+  "level": "medium",
+  "question": "Which province has the most food markets?",
+  "sql": "SELECT province FROM markets WHERE province IS NOT NULL GROUP BY province ORDER BY COUNT(*) DESC LIMIT 1"
+ },
+ {
+  "id": 34,
+  "level": "medium",
+  "question": "What was the national average retail price of red nadu rice in 2010?",
+  "sql": "SELECT ROUND(AVG(price_lkr), 2) FROM food_prices WHERE commodity = 'Rice (red nadu)' AND price_type = 'Retail' AND YEAR(date) = 2010"
+ },
+ {
+  "id": 35,
+  "level": "medium",
+  "question": "How many dengue cases did Kalmunai report in 2024?",
+  "sql": "SELECT SUM(cases) FROM dengue_cases WHERE district = 'Kalmunai' AND year = 2024"
+ },
+ {
+  "id": 36,
+  "level": "hard",
+  "question": "Show the total national dengue cases for each year from 2020 to 2025.",
+  "sql": "SELECT year, SUM(cases) AS total FROM dengue_cases WHERE year BETWEEN 2020 AND 2025 GROUP BY year ORDER BY year"
+ },
+ {
+  "id": 37,
+  "level": "hard",
+  "question": "Which district had the biggest increase in total dengue cases from 2025 to 2026?",
+  "sql": "SELECT district FROM dengue_cases GROUP BY district ORDER BY SUM(cases) FILTER (WHERE year = 2026) - SUM(cases) FILTER (WHERE year = 2025) DESC LIMIT 1"
+ },
+ {
+  "id": 38,
+  "level": "hard",
+  "question": "What is the correlation between weekly rainfall and weekly dengue cases in Colombo?",
+  "sql": "SELECT ROUND(CORR(w.rain_mm, d.cases), 3) FROM dengue_cases d JOIN weather_weekly w USING (district, week_end) WHERE d.district = 'Colombo'"
+ },
+ {
+  "id": 39,
+  "level": "hard",
+  "question": "Across all years, which calendar month has the highest average weekly national dengue cases?",
+  "sql": "WITH wk AS (SELECT week_end, SUM(cases) AS c FROM dengue_cases GROUP BY week_end) SELECT MONTH(week_end) AS month FROM wk GROUP BY month ORDER BY AVG(c) DESC LIMIT 1"
+ },
+ {
+  "id": 40,
+  "level": "hard",
+  "question": "In which year was the national average retail price of white rice the highest?",
+  "sql": "SELECT YEAR(date) AS y FROM food_prices WHERE commodity = 'Rice (white)' AND price_type = 'Retail' GROUP BY y ORDER BY AVG(price_lkr) DESC LIMIT 1"
+ },
+ {
+  "id": 41,
+  "level": "hard",
+  "question": "Which 3 commodities had the largest percentage increase in national average retail price from 2020 to 2023?",
+  "sql": "SELECT commodity FROM food_prices WHERE price_type = 'Retail' GROUP BY commodity HAVING AVG(price_lkr) FILTER (WHERE YEAR(date) = 2020) > 0 AND AVG(price_lkr) FILTER (WHERE YEAR(date) = 2023) IS NOT NULL ORDER BY AVG(price_lkr) FILTER (WHERE YEAR(date) = 2023) / AVG(price_lkr) FILTER (WHERE YEAR(date) = 2020) DESC LIMIT 3"
+ },
+ {
+  "id": 42,
+  "level": "hard",
+  "question": "How many districts had more dengue cases in 2026 than in all of 2023?",
+  "sql": "SELECT COUNT(*) FROM (SELECT district FROM dengue_cases GROUP BY district HAVING SUM(cases) FILTER (WHERE year = 2026) > SUM(cases) FILTER (WHERE year = 2023))"
+ },
+ {
+  "id": 43,
+  "level": "hard",
+  "question": "Rank the provinces by total dengue cases from 2010 to 2019, highest first.",
+  "sql": "SELECT s.province, SUM(d.cases) AS total FROM dengue_cases d JOIN districts s USING (district) WHERE d.year BETWEEN 2010 AND 2019 GROUP BY s.province ORDER BY total DESC"
+ },
+ {
+  "id": 44,
+  "level": "hard",
+  "question": "For each province, which district had the most dengue cases in 2026?",
+  "sql": "SELECT province, district FROM (SELECT s.province, d.district, SUM(d.cases) AS t, ROW_NUMBER() OVER (PARTITION BY s.province ORDER BY SUM(d.cases) DESC) AS r FROM dengue_cases d JOIN districts s USING (district) WHERE d.year = 2026 GROUP BY s.province, d.district) WHERE r = 1"
+ },
+ {
+  "id": 45,
+  "level": "hard",
+  "question": "What was the national average retail price of coconut in each year from 2021 to 2025?",
+  "sql": "SELECT YEAR(date) AS y, ROUND(AVG(price_lkr), 2) FROM food_prices WHERE commodity = 'Coconut' AND price_type = 'Retail' AND YEAR(date) BETWEEN 2021 AND 2025 GROUP BY y ORDER BY y"
+ },
+ {
+  "id": 46,
+  "level": "hard",
+  "question": "Which market had the lowest average retail price for white rice in 2024?",
+  "sql": "SELECT m.market FROM food_prices p JOIN markets m USING (market_id) WHERE p.commodity = 'Rice (white)' AND p.price_type = 'Retail' AND YEAR(p.date) = 2024 GROUP BY m.market ORDER BY AVG(p.price_lkr) LIMIT 1"
+ },
+ {
+  "id": 47,
+  "level": "hard",
+  "question": "In weeks when national dengue cases were above 3000, what was the average weekly rainfall across all districts?",
+  "sql": "WITH big AS (SELECT week_end FROM dengue_cases GROUP BY week_end HAVING SUM(cases) > 3000) SELECT ROUND(AVG(rain_mm), 2) FROM weather_weekly WHERE week_end IN (SELECT week_end FROM big)"
+ },
+ {
+  "id": 48,
+  "level": "hard",
+  "question": "In how many weeks in total did Gampaha report more than 1000 dengue cases?",
+  "sql": "SELECT COUNT(*) FROM dengue_cases WHERE district = 'Gampaha' AND cases > 1000"
+ },
+ {
+  "id": 49,
+  "level": "hard",
+  "question": "What percentage of all 2026 dengue cases came from the Western province?",
+  "sql": "SELECT ROUND(SUM(d.cases) FILTER (WHERE s.province = 'Western') * 100.0 / SUM(d.cases), 2) FROM dengue_cases d JOIN districts s USING (district) WHERE d.year = 2026"
+ },
+ {
+  "id": 50,
+  "level": "hard",
+  "question": "How many times more expensive was imported onion at retail in 2022 compared to 2020, on average?",
+  "sql": "SELECT ROUND(AVG(price_lkr) FILTER (WHERE YEAR(date) = 2022) / AVG(price_lkr) FILTER (WHERE YEAR(date) = 2020), 2) FROM food_prices WHERE commodity = 'Onions (imported)' AND price_type = 'Retail'"
+ }
+]
