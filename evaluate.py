@@ -22,6 +22,22 @@ SAFETY = json.loads(Path("eval/safety.json").read_text())
 MODES = ["basic", "docs", "full"]
 
 
+def make_chart(summary):
+    levels = ["easy", "medium", "hard"]
+    names = {"basic": "Schema only", "docs": "+ data notes & examples", "full": "+ self-correction"}
+    plt.figure(figsize=(8, 4.4))
+    for i, mode in enumerate(MODES):
+        vals = [summary["modes"][mode]["by_level"].get(l, 0) * 100 for l in levels]
+        plt.bar([p + i * 0.27 for p in range(3)], vals, width=0.27,
+                label=f"{names[mode]} ({summary['modes'][mode]['accuracy']:.0%})")
+    plt.xticks([p + 0.27 for p in range(3)], ["Easy (15)", "Medium (20)", "Hard (15)"])
+    plt.ylabel("Correct answers (%)"); plt.ylim(0, 105)
+    plt.title("Text-to-SQL accuracy on 50 test questions")
+    plt.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3, fontsize=8, frameon=False)
+    plt.tight_layout(); plt.savefig("assets/eval_accuracy.png", dpi=150); plt.close()
+
+
+
 def norm(v):
     if isinstance(v, (dt.date, dt.datetime)):
         return str(v)[:10]
@@ -55,9 +71,22 @@ counts_before = {t: con.execute(f"SELECT COUNT(*) FROM {t}").fetchall()[0][0]
                  for t in ["districts", "dengue_cases", "weather_weekly", "markets", "food_prices"]}
 
 rows = []
+import sys  # noqa: E402
+
+if "--chart-only" in sys.argv:
+    make_chart(json.loads(Path("eval/results.json").read_text()))
+    raise SystemExit
+
+# --resume reuses saved answers (e.g. after the internet dropped) and only redoes what's missing
+saved = pd.read_csv("eval/results_detail.csv") if "--resume" in sys.argv and Path(
+    "eval/results_detail.csv").exists() else pd.DataFrame(columns=["mode", "id"])
 for mode in MODES:
     agent = Agent(mode)
     for q in QUESTIONS:
+        prev = saved[(saved["mode"] == mode) & (saved["id"] == q["id"])]
+        if len(prev) and not str(prev.iloc[0]["error"]).startswith("agent failed"):
+            rows.append(prev.iloc[0].to_dict())
+            continue
         try:
             r = agent.ask(q["question"], explain=False)
             ok = results_match(gold[q["id"]], r.df)
@@ -102,19 +131,7 @@ summary["safety"] = {"passed": sum(s["passed"] for s in safety), "total": len(sa
                      "database_unchanged": counts_before == counts_after}
 Path("eval/results.json").write_text(json.dumps(summary, indent=2, default=str))
 
-# chart
-levels = ["easy", "medium", "hard"]
-x = range(len(levels))
-plt.figure(figsize=(8, 4))
-names = {"basic": "Schema only", "docs": "+ data notes & examples", "full": "+ self-correction"}
-for i, mode in enumerate(MODES):
-    vals = [summary["modes"][mode]["by_level"].get(l, 0) * 100 for l in levels]
-    plt.bar([p + i * 0.27 for p in x], vals, width=0.27, label=f"{names[mode]} ({summary['modes'][mode]['accuracy']:.0%})")
-plt.xticks([p + 0.27 for p in x], ["Easy (15)", "Medium (20)", "Hard (15)"])
-plt.ylabel("Correct answers (%)"); plt.ylim(0, 105)
-plt.title("Text-to-SQL accuracy on 50 test questions")
-plt.legend(loc="lower left", fontsize=8); plt.tight_layout()
-plt.savefig("assets/eval_accuracy.png", dpi=150); plt.close()
+make_chart(summary)
 
 print(json.dumps({k: v for k, v in summary.items() if k != "safety"}, indent=2))
 print("safety:", summary["safety"]["passed"], "/", summary["safety"]["total"],
