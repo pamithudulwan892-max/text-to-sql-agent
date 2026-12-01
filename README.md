@@ -50,7 +50,7 @@ I ran three versions of the agent to see what each part adds:
 
 What I learned from the results:
 
-- **Describing the data matters most.** The notes and examples took accuracy from 90% to 96%. Without them the agent didn't know that "national" totals need a join to the districts table, or which commodity names exist.
+- **Describing the data matters most.** The notes and examples took accuracy from 90% to 96%. Without them the agent took the year from each week's start date instead of the report's own `year` column (so weeks around New Year landed in the wrong year), and it searched for "white rice" when the data calls it "Rice (white)".
 - **Self-correction never actually triggered.** Every query from every version ran on the first try, so the error-fixing loop had nothing to fix. The 96% vs 94% gap is one question (Q19) where Gemini simply answered differently on a different run. The remaining mistakes are logic mistakes, like dividing totals instead of averages, which run without errors. Catching those would need a different kind of check.
 - **One "wrong" answer is arguably right.** For "national average price of red nadu rice" the agent used the market literally called "National Average" in the data, while my gold query averaged all markets. I kept the score as it is rather than change the test after seeing the results.
 
